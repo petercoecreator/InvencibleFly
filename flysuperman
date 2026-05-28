@@ -1,0 +1,447 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Remove GUI antiga se existir
+for _, gui in ipairs(playerGui:GetChildren()) do
+    if gui.Name == "SupermanFlyGUI" then
+        gui:Destroy()
+    end
+end
+
+-- ============================================
+-- CONFIGURAÇÕES DE ESTILO
+-- ============================================
+local COLORS = {
+    Background = Color3.fromRGB(12, 12, 18),
+    CardBg = Color3.fromRGB(20, 20, 30),
+    CardBgHover = Color3.fromRGB(28, 28, 42),
+    Accent = Color3.fromRGB(255, 180, 50),
+    AccentGlow = Color3.fromRGB(255, 200, 80),
+    AccentDark = Color3.fromRGB(200, 140, 30),
+    Text = Color3.fromRGB(255, 255, 255),
+    TextDim = Color3.fromRGB(160, 160, 180),
+    TextGold = Color3.fromRGB(255, 215, 100),
+    Success = Color3.fromRGB(50, 220, 100),
+    Danger = Color3.fromRGB(255, 60, 60),
+    Border = Color3.fromRGB(40, 40, 55),
+    BorderGlow = Color3.fromRGB(255, 180, 50)
+}
+
+-- ============================================
+-- SCREEN GUI
+-- ============================================
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SupermanFlyGUI"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = playerGui
+
+-- Fundo escuro com blur sutil
+local darkOverlay = Instance.new("Frame")
+darkOverlay.Name = "DarkOverlay"
+darkOverlay.Size = UDim2.new(1, 0, 1, 0)
+darkOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+darkOverlay.BackgroundTransparency = 0.4
+darkOverlay.BorderSizePixel = 0
+darkOverlay.ZIndex = 0
+darkOverlay.Parent = screenGui
+
+-- ============================================
+-- MAIN FRAME (Card principal)
+-- ============================================
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 480, 0, 340)
+mainFrame.Position = UDim2.new(0.5, -240, 0.5, -170)
+mainFrame.BackgroundColor3 = COLORS.Background
+mainFrame.BorderSizePixel = 0
+mainFrame.ClipsDescendants = true
+mainFrame.ZIndex = 10
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 20)
+mainCorner.Parent = mainFrame
+
+-- Borda brilhante
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = COLORS.Border
+mainStroke.Thickness = 2
+mainStroke.Parent = mainFrame
+
+-- Glow effect (sombra colorida)
+local glowFrame = Instance.new("Frame")
+glowFrame.Name = "Glow"
+glowFrame.Size = UDim2.new(1, 40, 1, 40)
+glowFrame.Position = UDim2.new(0, -20, 0, -20)
+glowFrame.BackgroundTransparency = 1
+ glowFrame.ZIndex = 9
+glowFrame.Parent = mainFrame
+
+local glowImage = Instance.new("ImageLabel")
+glowImage.Name = "GlowImage"
+glowImage.Size = UDim2.new(1, 0, 1, 0)
+glowImage.BackgroundTransparency = 1
+ glowImage.Image = "rbxassetid://6015897843"
+glowImage.ImageColor3 = COLORS.Accent
+glowImage.ImageTransparency = 0.85
+glowImage.ScaleType = Enum.ScaleType.Slice
+glowImage.SliceCenter = Rect.new(49, 49, 450, 450)
+glowImage.ZIndex = 9
+glowImage.Parent = glowFrame
+
+-- ============================================
+-- HEADER COM ÍCONE SUPERMAN
+-- ============================================
+local headerBg = Instance.new("Frame")
+headerBg.Name = "HeaderBg"
+headerBg.Size = UDim2.new(1, 0, 0, 100)
+headerBg.Position = UDim2.new(0, 0, 0, 0)
+headerBg.BackgroundColor3 = COLORS.CardBg
+headerBg.BorderSizePixel = 0
+headerBg.ZIndex = 11
+headerBg.Parent = mainFrame
+
+local headerCorner = Instance.new("UICorner")
+headerCorner.CornerRadius = UDim.new(0, 20)
+headerCorner.Parent = headerBg
+
+-- Faixa dourada no topo
+local goldBar = Instance.new("Frame")
+goldBar.Name = "GoldBar"
+goldBar.Size = UDim2.new(1, 0, 0, 3)
+goldBar.Position = UDim2.new(0, 0, 0, 0)
+goldBar.BackgroundColor3 = COLORS.Accent
+goldBar.BorderSizePixel = 0
+goldBar.ZIndex = 12
+goldBar.Parent = headerBg
+
+local goldBarCorner = Instance.new("UICorner")
+goldBarCorner.CornerRadius = UDim.new(0, 2)
+goldBarCorner.Parent = goldBar
+
+-- Ícone Superman (S)
+local iconFrame = Instance.new("Frame")
+iconFrame.Name = "IconFrame"
+iconFrame.Size = UDim2.new(0, 60, 0, 60)
+iconFrame.Position = UDim2.new(0, 25, 0, 20)
+iconFrame.BackgroundColor3 = COLORS.Accent
+iconFrame.BorderSizePixel = 0
+iconFrame.ZIndex = 12
+iconFrame.Parent = headerBg
+
+local iconCorner = Instance.new("UICorner")
+iconCorner.CornerRadius = UDim.new(1, 0)
+iconCorner.Parent = iconFrame
+
+local iconText = Instance.new("TextLabel")
+iconText.Name = "IconText"
+iconText.Size = UDim2.new(1, 0, 1, 0)
+iconText.BackgroundTransparency = 1
+iconText.Text = "S"
+iconText.TextColor3 = COLORS.Background
+iconText.TextSize = 36
+iconText.Font = Enum.Font.GothamBlack
+iconText.ZIndex = 13
+iconText.Parent = iconFrame
+
+-- Título
+local titleText = Instance.new("TextLabel")
+titleText.Name = "Title"
+titleText.Size = UDim2.new(0, 300, 0, 35)
+titleText.Position = UDim2.new(0, 100, 0, 22)
+titleText.BackgroundTransparency = 1
+titleText.Text = "SUPERMAN FLY"
+titleText.TextColor3 = COLORS.Text
+ titleText.TextSize = 28
+titleText.Font = Enum.Font.GothamBlack
+titleText.TextXAlignment = Enum.TextXAlignment.Left
+ titleText.ZIndex = 12
+titleText.Parent = headerBg
+
+-- Subtítulo
+local subtitleText = Instance.new("TextLabel")
+subtitleText.Name = "Subtitle"
+subtitleText.Size = UDim2.new(0, 300, 0, 20)
+subtitleText.Position = UDim2.new(0, 100, 0, 58)
+subtitleText.BackgroundTransparency = 1
+subtitleText.Text = "Invincible Flight Animation"
+subtitleText.TextColor3 = COLORS.TextDim
+subtitleText.TextSize = 14
+subtitleText.Font = Enum.Font.GothamSemibold
+subtitleText.TextXAlignment = Enum.TextXAlignment.Left
+subtitleText.ZIndex = 12
+subtitleText.Parent = headerBg
+
+-- Badge "PREMIUM"
+local badgeFrame = Instance.new("Frame")
+badgeFrame.Name = "Badge"
+badgeFrame.Size = UDim2.new(0, 80, 0, 24)
+badgeFrame.Position = UDim2.new(1, -100, 0, 38)
+badgeFrame.BackgroundColor3 = COLORS.Accent
+badgeFrame.BorderSizePixel = 0
+badgeFrame.ZIndex = 12
+badgeFrame.Parent = headerBg
+
+local badgeCorner = Instance.new("UICorner")
+badgeCorner.CornerRadius = UDim.new(0, 6)
+badgeCorner.Parent = badgeFrame
+
+local badgeText = Instance.new("TextLabel")
+badgeText.Name = "BadgeText"
+badgeText.Size = UDim2.new(1, 0, 1, 0)
+badgeText.BackgroundTransparency = 1
+badgeText.Text = "PREMIUM"
+badgeText.TextColor3 = COLORS.Background
+badgeText.TextSize = 11
+badgeText.Font = Enum.Font.GothamBold
+badgeText.ZIndex = 13
+badgeText.Parent = badgeFrame
+
+-- ============================================
+-- CONTEÚDO
+-- ============================================
+local contentFrame = Instance.new("Frame")
+contentFrame.Name = "Content"
+contentFrame.Size = UDim2.new(1, -40, 0, 160)
+contentFrame.Position = UDim2.new(0, 20, 0, 115)
+contentFrame.BackgroundTransparency = 1
+contentFrame.ZIndex = 11
+contentFrame.Parent = mainFrame
+
+-- Descrição
+local descText = Instance.new("TextLabel")
+descText.Name = "Description"
+descText.Size = UDim2.new(1, 0, 0, 50)
+descText.Position = UDim2.new(0, 0, 0, 10)
+descText.BackgroundTransparency = 1
+descText.Text = "Ative o modo voo estilo Superman com animação invencível. Voar pelo mapa com pose de herói!"
+descText.TextColor3 = COLORS.TextDim
+descText.TextSize = 13
+descText.Font = Enum.Font.Gotham
+descText.TextWrapped = true
+descText.TextXAlignment = Enum.TextXAlignment.Left
+descText.ZIndex = 12
+descText.Parent = contentFrame
+
+-- Features
+local featuresFrame = Instance.new("Frame")
+featuresFrame.Name = "Features"
+featuresFrame.Size = UDim2.new(1, 0, 0, 80)
+featuresFrame.Position = UDim2.new(0, 0, 0, 70)
+featuresFrame.BackgroundTransparency = 1
+featuresFrame.ZIndex = 11
+featuresFrame.Parent = contentFrame
+
+local featuresList = {
+    "✦ Animação de voo Superman",
+    "✦ Modo invencível ativado",
+    "✦ Controle total no ar"
+}
+
+for i, feature in ipairs(featuresList) do
+    local featureText = Instance.new("TextLabel")
+    featureText.Name = "Feature" .. i
+    featureText.Size = UDim2.new(1, 0, 0, 22)
+    featureText.Position = UDim2.new(0, 0, 0, (i-1) * 26)
+    featureText.BackgroundTransparency = 1
+    featureText.Text = feature
+    featureText.TextColor3 = COLORS.TextGold
+    featureText.TextSize = 13
+    featureText.Font = Enum.Font.GothamSemibold
+    featureText.TextXAlignment = Enum.TextXAlignment.Left
+    featureText.ZIndex = 12
+    featureText.Parent = featuresFrame
+end
+
+-- ============================================
+-- BOTÃO EXECUTAR (TOP DE LINHA)
+-- ============================================
+local executeBtn = Instance.new("TextButton")
+executeBtn.Name = "ExecuteBtn"
+executeBtn.Size = UDim2.new(1, -40, 0, 55)
+executeBtn.Position = UDim2.new(0, 20, 1, -75)
+executeBtn.BackgroundColor3 = COLORS.Accent
+executeBtn.BorderSizePixel = 0
+executeBtn.Text = "▶ ATIVAR SUPERMAN FLY"
+executeBtn.TextColor3 = COLORS.Background
+executeBtn.TextSize = 18
+executeBtn.Font = Enum.Font.GothamBlack
+executeBtn.ZIndex = 11
+executeBtn.Parent = mainFrame
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0, 14)
+btnCorner.Parent = executeBtn
+
+-- Glow do botão
+local btnGlow = Instance.new("Frame")
+btnGlow.Name = "BtnGlow"
+btnGlow.Size = UDim2.new(1, 20, 1, 20)
+btnGlow.Position = UDim2.new(0, -10, 0, -10)
+btnGlow.BackgroundTransparency = 1
+btnGlow.ZIndex = 10
+btnGlow.Parent = executeBtn
+
+local btnGlowImage = Instance.new("ImageLabel")
+btnGlowImage.Name = "GlowImage"
+btnGlowImage.Size = UDim2.new(1, 0, 1, 0)
+btnGlowImage.BackgroundTransparency = 1
+btnGlowImage.Image = "rbxassetid://6015897843"
+btnGlowImage.ImageColor3 = COLORS.Accent
+btnGlowImage.ImageTransparency = 0.9
+btnGlowImage.ScaleType = Enum.ScaleType.Slice
+btnGlowImage.SliceCenter = Rect.new(49, 49, 450, 450)
+btnGlowImage.ZIndex = 10
+btnGlowImage.Parent = btnGlow
+
+-- ============================================
+-- ANIMAÇÕES
+-- ============================================
+
+-- Entrada do card
+mainFrame.Position = UDim2.new(0.5, -240, 0.5, -100)
+mainFrame.BackgroundTransparency = 1
+mainStroke.Transparency = 1
+glowImage.ImageTransparency = 1
+
+local enterTween = TweenService:Create(mainFrame, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+    Position = UDim2.new(0.5, -240, 0.5, -170),
+    BackgroundTransparency = 0
+})
+local strokeTween = TweenService:Create(mainStroke, TweenInfo.new(0.8), {
+    Transparency = 0
+})
+local glowTween = TweenService:Create(glowImage, TweenInfo.new(1), {
+    ImageTransparency = 0.85
+})
+
+enterTween:Play()
+strokeTween:Play()
+glowTween:Play()
+
+-- Hover do botão
+executeBtn.MouseEnter:Connect(function()
+    TweenService:Create(executeBtn, TweenInfo.new(0.3), {
+        BackgroundColor3 = COLORS.AccentGlow,
+        Size = UDim2.new(1, -36, 0, 57),
+        Position = UDim2.new(0, 18, 1, -76)
+    }):Play()
+    TweenService:Create(btnGlowImage, TweenInfo.new(0.3), {
+        ImageTransparency = 0.7
+    }):Play()
+    TweenService:Create(mainStroke, TweenInfo.new(0.3), {
+        Color = COLORS.BorderGlow
+    }):Play()
+end)
+
+executeBtn.MouseLeave:Connect(function()
+    TweenService:Create(executeBtn, TweenInfo.new(0.3), {
+        BackgroundColor3 = COLORS.Accent,
+        Size = UDim2.new(1, -40, 0, 55),
+        Position = UDim2.new(0, 20, 1, -75)
+    }):Play()
+    TweenService:Create(btnGlowImage, TweenInfo.new(0.3), {
+        ImageTransparency = 0.9
+    }):Play()
+    TweenService:Create(mainStroke, TweenInfo.new(0.3), {
+        Color = COLORS.Border
+    }):Play()
+end)
+
+-- Click do botão
+executeBtn.MouseButton1Down:Connect(function()
+    TweenService:Create(executeBtn, TweenInfo.new(0.1), {
+        Size = UDim2.new(1, -44, 0, 53),
+        Position = UDim2.new(0, 22, 1, -74)
+    }):Play()
+end)
+
+executeBtn.MouseButton1Click:Connect(function()
+    -- Feedback visual
+    TweenService:Create(executeBtn, TweenInfo.new(0.2), {
+        BackgroundColor3 = COLORS.Success
+    }):Play()
+    executeBtn.Text = "✓ FLY ATIVADO COM SUCESSO"
+
+    -- Glow verde
+    TweenService:Create(btnGlowImage, TweenInfo.new(0.3), {
+        ImageColor3 = COLORS.Success,
+        ImageTransparency = 0.6
+    }):Play()
+
+    task.wait(1.5)
+
+    -- Animação de saída
+    local exitTween = TweenService:Create(mainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+        Position = UDim2.new(0.5, -240, 0.5, -100),
+        BackgroundTransparency = 1,
+        Size = UDim2.new(0, 480, 0, 0)
+    })
+    local exitGlow = TweenService:Create(glowImage, TweenInfo.new(0.5), {
+        ImageTransparency = 1
+    })
+    local exitStroke = TweenService:Create(mainStroke, TweenInfo.new(0.5), {
+        Transparency = 1
+    })
+
+    exitTween:Play()
+    exitGlow:Play()
+    exitStroke:Play()
+    exitTween.Completed:Wait()
+
+    screenGui:Destroy()
+
+    -- Executa o script Superman Fly
+    loadstring(game:HttpGet("https://obj.wearedevs.net/197198/scripts/invincible%20flight%20animation.lua"))()
+end)
+
+-- ============================================
+-- DRAG (MOVER A GUI)
+-- ============================================
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+headerBg.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+    end
+end)
+
+headerBg.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+headerBg.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+-- ============================================
+-- FECHAR COM ESC
+-- ============================================
+local UserInputService = game:GetService("UserInputService")
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if not gameProcessed and input.KeyCode == Enum.KeyCode.Escape then
+        local closeTween = TweenService:Create(mainFrame, TweenInfo.new(0.3), {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0, 480, 0, 0)
+        }):Play()
+        task.wait(0.3)
+        screenGui:Destroy()
+    end
+end)
+
+print("✅ GUI Superman Fly carregada! Pressione ESC para fechar.")
